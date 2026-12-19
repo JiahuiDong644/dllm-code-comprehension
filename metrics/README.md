@@ -6,7 +6,7 @@ The default workflow uses the Python standard library. [short.py](short.py), [lo
 
 [Text scoring](text.py) reproduces the historical camel-case preprocessing and character-based sentence BLEU-4. Character n-grams include spaces. For summaries, the reference is the space-joined docstring token sequence and ROUGE-L uses `rouge==1.0.1`. Commit messages use the complete whitespace-token sequence and the LCS F1 score. These conventions differ across tasks. A higher recursion limit prevents the ROUGE implementation from silently losing credit on long outputs.
 
-[rescore_text.py](../tools/rescore_text.py) checks input hashes before running the scorer. The optional text bundle is outside Git. The default offline workflow instead builds from the complete per-row scores already in the repository.
+[rescore_text.py](../tools/rescore_text.py) checks input hashes before running the scorer. It uses the repository JSON by default. `--data` selects a separately held source bundle. The [record guide](../results/records.md) documents row-level validation and score units.
 
 ## Efficiency
 

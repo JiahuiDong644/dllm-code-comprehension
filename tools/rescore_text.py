@@ -1,4 +1,4 @@
-"""Check exact inputs and optionally rescore CS/CMG predictions from the separate text bundle."""
+"""Verify inputs and optionally rescore short tasks from repository JSON or a separate text bundle."""
 import argparse
 from collections import Counter
 import hashlib
@@ -109,11 +109,41 @@ def rescore(bundle, refs, requested):
         print(f"{rid}  n={len(vals)}  BLEU={b:.6f}  ROUGE-L={r:.6f}")
 
 
+def rescore_json(requested):
+    from importlib.metadata import version
+    from metrics.text import score
+    from tools.records import index, joined, read_record
+    require(version("rouge") == "1.0.1", "Install rouge==1.0.1")
+    runs = {r["run_id"]: r for r in index() if r["run_id"]}
+    ids = list(runs) if requested == ["all"] else requested
+    for rid in ids:
+        require(rid in runs, "Unknown run ID " + rid)
+        doc = read_record(runs[rid])
+        values = []
+        for row in joined(doc):
+            result = score(doc["task"].upper(), row["reference"], row["prediction"].strip())
+            for field, calculated in zip(("bleu", "rouge_l"), result):
+                require(math.isclose(row[field], calculated, abs_tol=2e-9),
+                        f"Score mismatch {rid}/{row['sample_id']}/{row['occurrence']} {field}")
+            values.append(result)
+        b, r = map(mean, zip(*values))
+        require(math.isclose(b, doc["mean"]["bleu"], abs_tol=2e-9) and
+                math.isclose(r, doc["mean"]["rouge_l"], abs_tol=2e-9), "Mean mismatch " + rid)
+        print(f"{rid}  n={len(values)}  BLEU={b:.6f}  ROUGE-L={r:.6f}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True, help="Text ZIP or extracted local_data folder")
+    parser.add_argument("--data", type=Path, help="Optional text ZIP or extracted local_data directory")
     parser.add_argument("--runs", nargs="+", help="Run IDs, or all. Omit to check inputs only.")
     args = parser.parse_args()
+    if args.data is None:
+        from tools.records import check_inputs
+        check_inputs()
+        print("Verified repository inputs and references, including documented redactions.")
+        if args.runs:
+            rescore_json(args.runs)
+        return
     bundle = Texts(args.data)
     try:
         refs = short_inputs(bundle)

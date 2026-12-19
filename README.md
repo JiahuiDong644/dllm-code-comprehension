@@ -4,7 +4,21 @@
 
 This repository accompanies an empirical comparison of **nine diffusion language models and seven autoregressive models**. It covers code summarization (CS), commit message generation (CMG), decoding parameters, inference efficiency, long-context tasks, and repository question answering.
 
-The main tables can be rebuilt **offline with Python 3.10+** from sample-level scores. Model inference, access to private text, and paid APIs are optional, separate workflows.
+The main tables can be rebuilt **offline with Python 3.10+** from sample-level scores. You can also inspect the evaluated inputs, reference answers, predictions and individual scores without running any model or contacting an API.
+
+## Browse individual results
+
+[JSON field guide](results/records.md) · [All 2,372 result paths](results/json_index.csv) · [Input and reference texts](datasets/README.md)
+
+| Study | Open sample files |
+|---|---|
+| RQ1 | [124 executions by model and language](results/rq1/json/README.md) · [Example with individual BLEU and ROUGE-L scores](results/rq1/json/cmg/java/codellama_7b_instruct_hf/quality__2327.json) |
+| RQ2 | [Decoding sweeps and matched remasking runs](results/rq2/json/README.md) |
+| RQ3 | [Function-level timing and cost](results/rq3/json/README.md) |
+| RQ4 | [CUSA responses and README generation](results/rq4/json/README.md) |
+| RQ5 | [Direct and Agent answers with final scores](results/rq5/json/README.md) |
+
+To display one sample with its input, reference, answer and scores, run `python tools/records.py --run 2327 --sample cmg-java-0001`.
 
 ## Quick start
 
@@ -55,4 +69,4 @@ For Mercury 2, the mean paired score increased from 29.98 to 39.22 out of 50. Sc
 | [tools](tools) | Offline replay, optional text verification, model planning, and plots |
 | [tests](tests) | Regression tests for coverage, score rules, parameters, and seed reuse |
 
-The Git tree contains **908,313 short-task score records from 2,270 distinct run files**. Some runs support multiple comparisons. Raw benchmark text, perturbed code, private logs, credentials, model weights, and generated answers are kept outside Git. The [data guide](datasets/README.md) lists the upstream sources and explains how to check locally held copies. [Third-party notices](THIRD_PARTY_NOTICES.md) identify external components and published results.
+The Git tree contains **908,313 short-task score records from 2,270 distinct run files**. Some runs support multiple comparisons. The JSON files preserve per-sample predictions and reference texts. Shared input files include the actual perturbed CS and CMG samples. The [data guide](datasets/README.md) lists the upstream sources and 18 long-input redactions. Private run logs, API request IDs, credentials used for inference and model weights stay outside the release. [Third-party notices](THIRD_PARTY_NOTICES.md) identify external components and published results.

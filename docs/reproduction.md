@@ -23,7 +23,16 @@ For RQ5, open [pair membership](../results/rq5/pairs.csv). Exclude `direct_only`
 
 ## 3. Recompute scores from text when available
 
-Input texts, code diffs, README contents, model answers and raw logs are not distributed in this Git tree. The optional text workflow expects a separately held copy. The offline score workflow above is complete without those files.
+The [JSON files](../results/records.md) contain decoded answers alongside individual metrics. The corresponding input and reference texts are included in the datasets tree. The [redaction log](../datasets/text_redactions.csv) identifies 18 long inputs with masked strings. The short-task scorer uses the included text directly.
+
+```bash
+python tools/records.py --check
+python tools/records.py --run 2328 --sample cmg-python-0001
+python -m pip install -r requirements-score.txt
+python tools/rescore_text.py --runs 2328 2329 2330
+```
+
+To compare a separately held original text bundle with the study manifest, use the following commands.
 
 ```bash
 python tools/verify_perturbations.py /path/to/input-folder

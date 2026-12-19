@@ -1,5 +1,13 @@
 # Data guide
 
+## Experimental inputs and reference answers
+
+[CS Java](cs/java.json) · [CS Python](cs/python.json) · [CMG Java](cmg/java.json) · [CMG Python](cmg/python.json) · [CUSA](cusa/text) · [README](readme/text) · [SWE-QA-Pro](swe_qa_pro/questions.json)
+
+The JSON field `input` holds the experimental text. For CS and CMG this is the exact `perturbed_code` string. `reference` is the scoring target. RQ3 reuses the 30 [indexed](efficiency/functions.csv) Python CS functions. [Sample results](../results/records.md) use the same IDs.
+
+For 17 CUSA inputs and one README input, credential-like strings in benchmark code were replaced by `[REDACTED]`. Each affected record includes both original and released SHA-256 values. See [text_redactions.csv](text_redactions.csv) for the complete list. The original manifest hashes still identify the study inputs. All 1,600 CS and CMG inputs are unchanged.
+
 All tables are UTF-8 CSV files. Stable sample IDs connect observations to the inputs used in the study. The manifests contain source identifiers and SHA-256 digests. The original source and the exact experimental input can differ.
 
 | Task | Source | Included manifests | Evaluation set |
@@ -17,7 +25,7 @@ The CMG label follows the manuscript. The reference project also uses the name M
 
 For CS and CMG, `source_id` is the original URL or diff ID. `position` starts at 1 within a task and language. `sample_id` encodes that position, for example `cmg-java-0001`. Hash the UTF-8 bytes of the decoded input string with no stripping or newline normalization. For CS the reference is `" ".join(docstring_tokens)`. For CMG it is the original `msg` string. Input hashes refer to the actual `perturbed_code` string.
 
-The study describes assignment rewrites, comparisons with reversed operands, arithmetic rewrites, added comments, declaration movement and loop conversion. These descriptions do not determine the exact edits or their order. The original transformation pipeline and its full random state were unavailable for this release. Input hashes verify equality but cannot reconstruct source code. Unmodified upstream files alone are insufficient for exact inference replay.
+The study describes assignment rewrites, comparisons with reversed operands, arithmetic rewrites, added comments, declaration movement and loop conversion. These descriptions do not determine the exact edits or their order. The original transformation pipeline and its full random state were unavailable. The resulting input strings are provided directly in the JSON files. Use `python tools/records.py --check` to verify their hashes.
 
 To check a separately obtained set of transformed inputs, prepare four UTF-8 files named `cs_java.jsonl`, `cs_python.jsonl`, `cmg_java.jsonl` and `cmg_python.jsonl`. Each line needs `sample_id` and `perturbed_code` in manifest order. A ZIP with those four files at its root is also supported.
 

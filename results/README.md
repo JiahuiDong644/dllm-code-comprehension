@@ -1,5 +1,9 @@
 # Results and units
 
+**[Individual predictions, references and scores](records.md)** · [RQ1](rq1/json/README.md) · [RQ2](rq2/json/README.md) · [RQ3](rq3/json/README.md) · [RQ4](rq4/json/README.md) · [RQ5](rq5/json/README.md)
+
+Use [json_index.csv](json_index.csv) for programmatic access or `python tools/records.py --check` to compare every JSON record with its observation CSV. For very small README BLEU values use the sample records or their unrounded aggregates. The nine-decimal table CSV can round a small nonzero number to zero.
+
 Run `python tools/reproduce.py --check` from the root to rebuild the following tables in a temporary directory. The study snapshot in this repository incorporates the audited replacement runs. It supersedes earlier draft values.
 
 | Input observations | Aggregation | Outputs |
