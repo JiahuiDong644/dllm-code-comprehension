@@ -1,0 +1,70 @@
+"""Run Mercury 2 Java commit-message generation three times at one fixed setting."""
+import os
+import json, random, time
+from pathlib import Path
+import requests
+
+API_KEY=os.environ["API_KEY"]
+API_URL,MODEL=os.environ["API_ENDPOINT"],"mercury-2"
+TEMPERATURE,MAX_NEW_TOKENS,REASONING_EFFORT,EXPERIMENT_RUNS=0.8,64,"instant",3
+BASE_DIR=Path(__file__).resolve().parent
+PROJECT_ROOT = Path(os.environ["INPUT_DIR"]).resolve()
+INPUT_PATH=PROJECT_ROOT / "commitmsg_java_sample.jsonl"
+OUTPUT_DIR = Path(os.environ["OUTPUT_DIR"])
+INPUT_FIELD,LIMIT,TIMEOUT_SECONDS,MAX_RETRIES="perturbed_code",None,180,6
+EXAMPLE_DIFF=("mmm a / library / src / main / java / com / bumptech / glide / RequestBuilder . java <nl> ppp b / library / src / main / java / com / bumptech / glide / RequestBuilder . java <nl> private Request buildRequestRecursive ( Target < TranscodeType > target , <nl> thumbPriority , <nl> thumbOverrideWidth , <nl> thumbOverrideHeight , <nl> - requestOptions ) ; <nl> + thumbnailBuilder . requestOptions ) ; <nl> isThumbnailBuilt = false ; <nl> coordinator . setRequests ( fullRequest , thumbRequest ) ; <nl> return coordinator ; <nl>")
+EXAMPLE_OUTPUT="Use the thumb builder ' s RequestOptions when building the thumb request ."
+
+def build_prompt(diff):
+    return [{"role":"system","content":"# TASK\n# You are a programmer who made the TARGET CODE CHANGES below. Write a one-line commit message for the TARGET CODE CHANGES.\n# Do not describe changes from EXAMPLE CODE CHANGES."},{"role":"user","content":f"# EXAMPLE CODE CHANGES\n{EXAMPLE_DIFF}\n# Commit message:"},{"role":"assistant","content":EXAMPLE_OUTPUT},{"role":"user","content":f"# END EXAMPLE\n\n# TARGET CODE CHANGES\n{diff}\n# Commit message:"}]
+
+def complete(session,messages):
+    payload={"model":MODEL,"messages":messages,"temperature":TEMPERATURE,"max_tokens":MAX_NEW_TOKENS,"reasoning_effort":REASONING_EFFORT,"stream":False}; headers={"Authorization":f"Bearer {API_KEY}","Content-Type":"application/json"}
+    for attempt in range(MAX_RETRIES+1):
+        try: response=session.post(API_URL,headers=headers,json=payload,timeout=TIMEOUT_SECONDS)
+        except requests.RequestException as exc:
+            if attempt==MAX_RETRIES: raise RuntimeError(f"Network request failed: {exc}") from exc
+            time.sleep(min(60,2**attempt)+random.uniform(0,.5)); continue
+        if (response.status_code==429 or response.status_code>=500) and attempt<MAX_RETRIES:
+            try: delay=float(response.headers.get("Retry-After") or min(60,2**attempt))
+            except ValueError: delay=min(60,2**attempt)
+            time.sleep(delay+random.uniform(0,.5)); continue
+        if not response.ok: raise RuntimeError(f"API HTTP {response.status_code}: {response.text[:1000]}")
+        data=response.json()
+        try: text=data["choices"][0]["message"]["content"] or ""
+        except (KeyError,IndexError,TypeError) as exc: raise RuntimeError(f"Unexpected API response: {json.dumps(data)[:1000]}") from exc
+        return text.strip(),data.get("usage",{}),response.headers.get("x-request-id")
+    raise AssertionError("unreachable")
+
+def completed_ids(path):
+    ids=set()
+    if path.exists():
+        for line in path.open(encoding="utf-8"):
+            try: row=json.loads(line)
+            except json.JSONDecodeError: continue
+            if row.get("sample_id") and not row.get("api_error"): ids.add(str(row["sample_id"]))
+    return ids
+def run_once(run_number):
+    output_path=OUTPUT_DIR/f"run_{run_number}.jsonl"; completed=completed_ids(output_path); session=requests.Session(); print(f"\n=== run_{run_number}: temperature={TEMPERATURE}, max_new_tokens={MAX_NEW_TOKENS}, reasoning_effort={REASONING_EFFORT} ===",flush=True)
+    with INPUT_PATH.open(encoding="utf-8") as source,output_path.open("a",encoding="utf-8") as output:
+        for index,line in enumerate(source):
+            if LIMIT is not None and index>=LIMIT: break
+            try: row=json.loads(line)
+            except json.JSONDecodeError as exc: print(f"Skipping invalid JSON on line {index+1}: {exc}"); continue
+            sid=str(row.get("diff_id",f"idx_{index}"))
+            if sid in completed: continue
+            target=row.get(INPUT_FIELD,"")
+            if not target: print(f"Skipping empty input: {sid}"); continue
+            print(f"[{index+1}] {sid}",flush=True); started=time.perf_counter(); result=dict(row); result.update(sample_id=sid,experiment_run=run_number)
+            try:
+                generated,usage,request_id=complete(session,build_prompt(target)); reasoning=usage.get("reasoning_tokens",0) or 0; completion=usage.get("completion_tokens",usage.get("output_tokens",0)) or 0
+                result.update(generated_msg=generated,generation_time=time.perf_counter()-started,input_token_count=usage.get("prompt_tokens",usage.get("input_tokens")),reasoning_token_count=reasoning,output_token_count=completion,api_usage=usage,api_request_id=request_id,model=MODEL,temperature=TEMPERATURE,max_new_tokens=MAX_NEW_TOKENS,reasoning_effort=REASONING_EFFORT); print(f"    tokens: reasoning={reasoning}, completion={completion}, generated_total={reasoning+completion}",flush=True)
+            except Exception as exc: result.update(api_error=str(exc),generation_time=time.perf_counter()-started); print(f"API error for {sid}: {exc}")
+            output.write(json.dumps(result,ensure_ascii=False)+"\n"); output.flush()
+def main():
+    if API_KEY== "" or not API_KEY.strip(): raise SystemExit("Set API_KEY first.")
+    if not INPUT_PATH.is_file(): raise SystemExit(f"Input file does not exist: {INPUT_PATH}")
+    OUTPUT_DIR.mkdir(parents=True,exist_ok=True)
+    for run_number in range(1,EXPERIMENT_RUNS+1): run_once(run_number)
+    print("\nAll three experiment runs finished.")
+if __name__=="__main__": main()

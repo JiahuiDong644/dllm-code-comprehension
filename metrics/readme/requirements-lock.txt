@@ -1,0 +1,15 @@
+nltk==3.9.2
+rouge==1.0.1
+textstat==0.7.10
+pyphen==0.18.1
+scikit-learn==1.4.2
+numpy==1.26.4
+scipy==1.13.1
+regex==2023.10.3
+joblib==1.4.2
+six==1.16.0
+click==8.1.7
+tqdm==4.66.4
+threadpoolctl==2.2.0
+setuptools==69.5.1
+colorama==0.4.6

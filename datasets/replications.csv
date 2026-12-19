@@ -1,0 +1,9 @@
+run_id,model,execution,original_label,seed_base,device,torch,transformers,records,empty,output_count_at_limit
+2327,codellama_7b_instruct_hf,run_1,run_1,121000,NVIDIA GeForce RTX 4090 D,2.8.0+cu128,4.51.3,400,0,400
+2328,dream_coder_v0_instruct_7b,run_1,run_1,131000,NVIDIA GeForce RTX 4090 D,2.8.0+cu128,4.46.2,400,3,400
+2329,dream_coder_v0_instruct_7b,run_2,run_2,132000,NVIDIA GeForce RTX 4090 D,2.8.0+cu128,4.46.2,400,2,400
+2330,dream_coder_v0_instruct_7b,server_run_1,run_1,131000,NVIDIA GeForce RTX 4090,2.5.1+cu118,4.46.2,400,5,400
+2326,diffucoder_7b_cpgrpo,run_1,run_1,111000,NVIDIA GeForce RTX 4090,2.5.1+cu118,4.46.2,400,0,400
+2325,dreamon_v0_7b,run_2,run_2,212000,NVIDIA GeForce RTX 4090 D,2.5.1+cu118,4.46.2,400,0,400
+2323,dreamon_v0_7b,extra_1,extra_1,221000,NVIDIA GeForce RTX 4090 D,2.5.1+cu118,4.46.2,400,0,400
+2324,dreamon_v0_7b,extra_2,extra_2,222000,NVIDIA GeForce RTX 4090 D,2.5.1+cu118,4.46.2,400,0,400

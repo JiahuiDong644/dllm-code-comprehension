@@ -1,0 +1,3 @@
+model,mode,correctness,completeness,relevance,clarity,reasoning,total_score,source
+Claude Sonnet 4.5,direct,3.34,2.74,8.65,8.12,4.84,27.69,"SWE-QA-Pro, Table 2"
+Claude Sonnet 4.5,agent,7.34,7.36,8.88,9.03,8.06,40.67,"SWE-QA-Pro, Table 2"

@@ -1,0 +1,17 @@
+model,display_name,family,access
+llada_8b_instruct,LLaDA-8B-Instruct,dLLM,open-weight
+llada_1_5,LLaDA-1.5,dLLM,open-weight
+dream_v0_instruct_7b,Dream-v0-Instruct-7B,dLLM,open-weight
+mercury-2,Mercury 2,dLLM,API
+stable_diffucoder_8b_instruct,Stable-DiffCoder-8B,dLLM,open-weight
+dream_coder_v0_instruct_7b,Dream-Coder-v0-Instruct-7B,dLLM,open-weight
+diffucoder_7b_cpgrpo,DiffuCoder-7B-cpGRPO,dLLM,open-weight
+dreamon_v0_7b,DreamOn-v0-7B,dLLM,open-weight
+mercury-edit-2,Mercury Edit 2,dLLM,API
+llama_2_7b_chat_hf,Llama-2-7B-Chat,AR,open-weight
+deepseek_r1_8b,DeepSeek-R1-8B,AR,open-weight
+qwen3_8b,Qwen3-8B,AR,open-weight
+claude-sonnet-4.5,Claude Sonnet 4.5,AR,API
+codellama_7b_instruct_hf,CodeLlama-7B-Instruct,AR,open-weight
+deepseek_coder_6_7b_instruct,DeepSeek-Coder-6.7B,AR,open-weight
+qwen2_5_coder_7b,Qwen2.5-Coder-7B,AR,open-weight

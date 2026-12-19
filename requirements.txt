@@ -1,0 +1,2 @@
+# Python 3.10+ standard library only for tools/reproduce.py and tools/verify.py.
+# Optional text scoring and figures have separate requirements files.
