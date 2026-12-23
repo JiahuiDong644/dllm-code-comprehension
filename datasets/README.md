@@ -37,6 +37,10 @@ For repository QA, `question_id` is the SHA-256 digest of a compact UTF-8 JSON a
 
 ## Run assignments
 
-[Runs](runs.csv) records the source hash, execution label, actual configuration, and coverage statistics. The `table4`, `sweep` and `table6` columns are independent membership flags. Selecting a run more than once across analyses does not create additional independent evidence. Run numbers are stable keys and may have gaps. Unsupported candidates, known model mislabels and superseded complete failures are excluded. Rows with recoverable coverage issues remain identified.
+[Runs](runs.csv) records the source hash, execution label, curated reported configuration, and coverage statistics. The `table4`, `sweep` and `table6` columns are independent membership flags. Selecting a run more than once across analyses does not create additional independent evidence. Run numbers are stable keys and may have gaps. Unsupported candidates, known model mislabels and superseded complete failures are excluded. Rows with recoverable coverage issues remain identified.
 
-[Replications](replications.csv) describes the eight replacement or supplementary executions, including seed bases, device types and software versions. The local and remote copies of the same DiffuCoder execution are counted once. Two Dream-Coder executions share a seed sequence. See the [selection notes](../docs/analysis.md).
+[Replacements](rq1_replacements.csv) records the 26 active reruns (2331–2356) and their previous IDs. The superseded rows retain their original paths and raw hashes. They have no current analysis flags. Use the [selection audit](../docs/configuration-selection.md) to trace parameters, scope and sampling arguments.
+
+[Parameter corrections](parameter_corrections.csv) covers archived Stable-DiffCoder CMG runs 141 and 142 only. Their source headers recorded random and the author reported entropy. Both records retain the original parameters, raw hashes and sample checksums. New entropy executions supply the current Table 4 scores.
+
+[Earlier replications](replications.csv) lists eight historical replacement or supplementary executions. The local and remote copies of the same DiffuCoder execution are counted once. The three older Dream-Coder runs 2328–2330 are archived.

@@ -6,7 +6,7 @@ import requests
 
 API_KEY = os.environ["API_KEY"]
 API_URL,MODEL=os.environ["API_ENDPOINT"],"mercury-edit-2"
-TEMPERATURE,MAX_NEW_TOKENS,EXPERIMENT_RUNS=0.3,512,3
+TEMPERATURE,MAX_NEW_TOKENS,EXPERIMENT_RUNS=0.3,64,3
 BASE_DIR=Path(__file__).resolve().parent
 PROJECT_ROOT = Path(os.environ["INPUT_DIR"]).resolve()
 INPUT_PATH=PROJECT_ROOT / "commitmsg_python_sample.jsonl"
@@ -43,7 +43,10 @@ def completed_ids(path):
         for line in path.open(encoding="utf-8"):
             try: row=json.loads(line)
             except json.JSONDecodeError: continue
-            if row.get("sample_id") and not row.get("api_error"): ids.add(str(row["sample_id"]))
+            if row.get("sample_id") and not row.get("api_error"):
+                if (row.get("model"), row.get("max_new_tokens"), row.get("temperature")) != (MODEL, MAX_NEW_TOKENS, TEMPERATURE):
+                    raise ValueError("Existing output uses another configuration. Choose a new output directory.")
+                ids.add(str(row["sample_id"]))
     return ids
 def run_once(run_number):
     output_path=OUTPUT_DIR/f"run_{run_number}.jsonl"; completed=completed_ids(output_path); session=requests.Session(); print(f"\n=== run_{run_number}: temperature={TEMPERATURE}, max_new_tokens={MAX_NEW_TOKENS} ===",flush=True)

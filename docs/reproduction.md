@@ -17,7 +17,7 @@ The integrity check uses SHA-256. Reproduction loads the stored numeric observat
 
 ## 2. Trace one number
 
-For the Python Dream-Coder CMG result, locate the row in [Table 4](../results/rq1/table04_quality.csv). The run IDs are 2328, 2329 and 2330. Join these IDs to [run metrics](../results/run_metrics.csv), the [run manifest](../datasets/runs.csv), and the [replication environments](../datasets/replications.csv). The three 400-row executions contribute equal weight. The combined result is 15.38 BLEU and 9.17 ROUGE-L.
+For Dream-Coder Python CMG, [Table 4](../results/rq1/table04_quality.csv) lists runs 2340, 2341 and 2342. Join these IDs to [run metrics](../results/run_metrics.csv), [actual settings](../results/rq1/table05_settings.csv) and [replacement environments](../datasets/rq1_replacements.csv). The three 400-row executions have equal weight. The result is 16.56 BLEU and 9.46 ROUGE-L. Use the [selection audit](configuration-selection.md) to trace the chosen values to RQ2.
 
 For RQ5, open [pair membership](../results/rq5/pairs.csv). Exclude `direct_only` before averaging. The sum of the five dimensions is validated against each stored total. [Table 13](../results/rq5/table13_question_types.csv) reports results by question type. Only final scores are required for this step.
 
@@ -27,9 +27,9 @@ The [JSON files](../results/records.md) contain decoded answers alongside indivi
 
 ```bash
 python tools/records.py --check
-python tools/records.py --run 2328 --sample cmg-python-0001
+python tools/records.py --run 2340 --sample cmg-python-0001
 python -m pip install -r requirements-score.txt
-python tools/rescore_text.py --runs 2328 2329 2330
+python tools/rescore_text.py --runs 2340 2341 2342
 ```
 
 To compare a separately held original text bundle with the study manifest, use the following commands.
@@ -38,10 +38,10 @@ To compare a separately held original text bundle with the study manifest, use t
 python tools/verify_perturbations.py /path/to/input-folder
 python tools/rescore_text.py --data /path/to/local_data
 python -m pip install -r requirements-score.txt
-python tools/rescore_text.py --data /path/to/local_data --runs 2328 2329 2330
+python tools/rescore_text.py --data /path/to/local_data --runs 2340 2341 2342
 ```
 
-`--runs all` recomputes the 2,270 short-task execution means from decoded text. The optional text source can also be a ZIP containing `local_data/` at its root.
+`--runs all` recomputes the 2,296 short-task execution means from decoded text. The optional text source can also be a ZIP containing `local_data/` at its root.
 
 | Path relative to local_data | Expected contents |
 |---|---|

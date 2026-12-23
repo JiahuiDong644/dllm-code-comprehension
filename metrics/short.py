@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from statistics import mean
 
 from .common import DATA, OBS, read, require, stats, write
+from . import selection
 
 CONFIG = ["max_new_tokens", "steps", "remasking", "temperature", "block_length"]
 SCORES = "bleu bleu_sd rouge_l rouge_l_sd"
@@ -67,6 +68,7 @@ def build(out):
     runs = {r["run_id"]: r for r in rows}
     require(len(rows) == len(runs), "Repeated run ID")
     scores = executions(runs)
+    selection.build(out, runs, scores)
     catalog = {r["model"]: r["family"] for r in read(DATA / "models.csv")}
     selected, sweep, controls = defaultdict(list), defaultdict(list), defaultdict(list)
     for rid, r in runs.items():
@@ -102,7 +104,8 @@ def build(out):
                      if task == t and lang in ("both", l) and catalog[m] == fam]
             averages.append([task, lang, fam, mean(c[0] for c in cells), mean(c[2] for c in cells)])
     write(out, "rq1/family_means.csv", "task language family bleu rouge_l", averages)
-    ids = selected["CMG", "python", "dream_coder_v0_instruct_7b"]
+    # Retain the old mixed-environment diagnostic for archival comparisons only.
+    ids = ["2328", "2329", "2330"]
     write(out, "rq1/dream_coder_sensitivity.csv", "scope executions " + SCORES + " run_ids",
           [[label, len(g), *summary(g), " ".join(g)] for label, g in [
               ("all", ids), ("same_environment", [i for i in ids if runs[i]["execution"] != "server_run_1"])]])

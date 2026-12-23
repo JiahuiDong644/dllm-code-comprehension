@@ -10,17 +10,17 @@ Choose a study question, then open a linked JSON file. Each entry under `samples
 | [RQ4](rq4/json/README.md) | CUSA before and after cleanup, README scores and format counts | 3,084 CUSA entries and 476 generated READMEs |
 | [RQ5](rq5/json/README.md) | Direct and Agent answers, five dimension scores, total and pairing flag | 260 Direct, 259 Agent |
 
-[json_index.csv](json_index.csv) maps every result to a repository-relative path. Its 2,372 files contain 913,591 observation rows. That count includes repeated measurements, separate scoring versions and explicit missing-data rows. It is not a count of unique questions or successful responses.
+[json_index.csv](json_index.csv) maps every result to a repository-relative path. Its 2,398 files contain 923,991 observation rows. That count includes repeated measurements, separate scoring versions and explicit missing-data rows. It is not a count of unique questions or successful responses.
 
 ## Look up a prediction
 
-For example, [CodeLlama 2327](rq1/json/cmg/java/codellama_7b_instruct_hf/quality__2327.json) contains the full decoded commit messages and scores. Its input file is [Java CMG](../datasets/cmg/java.json). Match `sample_id` between the two. For the Dream-Coder Python CMG comparison, use [2328](rq1/json/cmg/python/dream_coder_v0_instruct_7b/quality__2328.json), [2329](rq1/json/cmg/python/dream_coder_v0_instruct_7b/quality__2329.json) and [2330](rq1/json/cmg/python/dream_coder_v0_instruct_7b/quality__2330.json).
+For example, [CodeLlama 2327](rq1/json/cmg/java/codellama_7b_instruct_hf/quality__2327.json) contains the full decoded commit messages and scores. Its input file is [Java CMG](../datasets/cmg/java.json). Match `sample_id` between the two. For the Dream-Coder Python CMG comparison, use [2340](rq1/json/cmg/python/dream_coder_v0_instruct_7b/quality__2340.json), [2341](rq1/json/cmg/python/dream_coder_v0_instruct_7b/quality__2341.json) and [2342](rq1/json/cmg/python/dream_coder_v0_instruct_7b/quality__2342.json).
 
 To see input, reference, prediction and scores together, run these commands in the repository root. The reader uses the Python standard library.
 
 ```bash
 python tools/records.py --run 2327 --sample cmg-java-0001
-python tools/records.py --run 2328 --out build/run2328.json
+python tools/records.py --run 2340 --out build/run2340.json
 python tools/records.py --file results/rq4/json/cusa/llada_1_5/cleaned.json --sample 139
 python tools/records.py --file results/rq5/json/mercury-2/agent.json --out build/agent.json
 ```
@@ -28,6 +28,8 @@ python tools/records.py --file results/rq5/json/mercury-2/agent.json --out build
 Omit `--sample` for the complete execution. A filtered view retains the original run-level metadata. The reader refuses to overwrite existing exports.
 
 ## File layout
+
+For short tasks, `parameters` lists the recorded settings. New runs 2331–2356 also include sampler arguments and provenance. The [replacement ledger](../datasets/rq1_replacements.csv) lists the previous run IDs. The 26 archived runs have no active analyses. The [correction ledger](../datasets/parameter_corrections.csv) preserves the earlier conflict about Stable-DiffCoder runs 141 and 142. See [configuration selection](../docs/configuration-selection.md).
 
 - `dataset` is relative to the repository root. Replace `{sample_id}` in long-task paths with the numeric CUSA ID or README revision. RQ3 uses a subset of the Python CS data. Question IDs in RQ5 equal the corresponding `question_id` values in the CSV files.
 - `input` is the evaluated content, including the actual transformed code or diff for CS and CMG. Model-specific wrappers are implemented in the [runners](../models/README.md). The QA text is the question. Agent tool call transcripts and repository working trees are outside this release.
@@ -51,7 +53,7 @@ Omit `--sample` for the complete execution. A filtered view retains the original
 python tools/records.py --check
 python tools/reproduce.py --check
 python -m pip install -r requirements-score.txt
-python tools/rescore_text.py --runs 2326 2327 2328 2329 2330
+python tools/rescore_text.py --runs 2326 2327 2340 2341 2342
 ```
 
 The first two commands validate row identity and numeric agreement with the CSVs, then rebuild the 18 summary tables. The optional last command recalculates BLEU and ROUGE-L directly from model answers and references, checks each row, and compares execution means. Use `--runs all` to rescore the entire short-task collection.

@@ -2,7 +2,7 @@
 
 ## 查看每条模型回答和分数
 
-[运行文件总索引](../results/json_index.csv)收录 2,372 份 JSON，共 913,591 行观测。计数含重复执行、不同评分版本和明确记录的缺失项。用下表按任务浏览，点击运行编号打开文件。
+[运行文件总索引](../results/json_index.csv)收录 2,398 份 JSON，共 923,991 行观测。计数含重复执行、不同评分版本和明确记录的缺失项。用下表按任务浏览，点击运行编号打开文件。
 
 | 研究问题 | 逐条记录 | 主要字段 |
 |---|---|---|
@@ -18,7 +18,7 @@
 
 ```bash
 python tools/records.py --run 2327 --sample cmg-java-0001
-python tools/records.py --run 2328 --out build/run2328.json
+python tools/records.py --run 2340 --out build/run2340.json
 python tools/records.py --check
 ```
 
@@ -32,7 +32,7 @@ python tools/reproduce.py --check
 python -m unittest discover -s tests -v
 ```
 
-`--check` 从逐样本分数计算 18 张表并逐项比对。另存结果请使用 `python tools/reproduce.py --out build/tables`。输出目录需要是新目录。
+`--check` 从逐样本分数计算 20 张表并逐项比对。另存结果请使用 `python tools/reproduce.py --out build/tables`。输出目录需要是新目录。
 
 | 研究问题 | 结果入口 |
 |---|---|
@@ -46,4 +46,8 @@ python -m unittest discover -s tests -v
 
 RQ5 的 Direct 有 260 条，Agent 有 259 条。两者共有的 259 题用于比较。缺少 Agent 分数的那一题保留在[配对表](../results/rq5/pairs.csv)，没有计为零分。Claude 为引用的外部基线。仓库未附评审程序或推测的逐轮评审结果。
 
-请结合[统计口径](analysis.md)阅读结果。Dream-Coder 的 Python CMG 数据为三次执行、两组种子。CodeLlama 的 Java CMG 按实际完整解码文本评分。原始结果中已经观察到的空白、超时、重复和缺失分开处理。
+请结合[统计口径](analysis.md)阅读结果。Dream-Coder 的 12 轮保留了 22 条空输出，均按零分计入。Java 代码摘要第 224 条输入在三轮中均发生截断。CodeLlama 的 Java CMG 按完整解码文本评分。空白、超时、重复和缺失分开处理。
+
+本版替换了 26 轮 RQ1 结果，[新旧运行对照表](../datasets/rq1_replacements.csv)可追溯全部编号。表 4 只采用 124 轮正式结果。旧轮次在总索引中标为 archive。Mercury 2 的结果保持原样，Mercury Edit 2 仅更新 CMG，输出上限为 64，温度为 0.3。
+
+[选参核对表](../results/rq2/selection.csv)中，65 项常规参数与双语综合分最高的选项一致。DreamOn 的 CMG 步数记录混合，另列两项描述性核对。先对每项指标取 Java 与 Python 的等权均值，再在同一任务和模型的有效双语候选池内分别做最小最大归一化，最后等权平均两个指标。DiffuCoder 的块长未参与采样，已排除该扫描轴。[候选分数](../results/rq2/candidate_scores.csv)保留了各语言的运行编号。

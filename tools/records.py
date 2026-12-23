@@ -51,6 +51,43 @@ def index():
     return read(RESULTS / "json_index.csv")
 
 
+def parameter_corrections():
+    rows = read(DATA / "parameter_corrections.csv")
+    require(len({(r["run_id"], r["parameter"]) for r in rows}) == len(rows),
+            "Repeated parameter correction")
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["run_id"]].append(row)
+    return groups
+
+
+def check_parameter_provenance(record, meta, corrections):
+    if not corrections:
+        require("archived_parameters" not in record and "parameter_provenance" not in record,
+                "Unregistered parameter correction " + meta["run_id"])
+        return
+    original = record["archived_parameters"]
+    current = record["parameters"]
+    require(set(original) == set(current), "Parameter keys changed " + meta["run_id"])
+    corrected = {r["parameter"] for r in corrections}
+    require(all(current[k] == original[k] for k in current if k not in corrected),
+            "Undocumented parameter change " + meta["run_id"])
+    payload = json.dumps(record["samples"], ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":"), allow_nan=False)
+    provenance = record["parameter_provenance"]
+    require(provenance["basis"] == "author_confirmation" and
+            provenance["correction_manifest"] == "datasets/parameter_corrections.csv",
+            "Unknown correction authority " + meta["run_id"])
+    for row in corrections:
+        k = row["parameter"]
+        require(row["basis"] == "author_confirmation" and
+                row["source_raw_sha256"] == meta["raw_sha256"] and
+                str(original[k]) == row["archived_value"] and
+                str(current[k]) == row["reported_value"] and
+                str(current[k]) == meta[k] and digest(payload) == row["samples_sha256"],
+                "Correction provenance mismatch " + meta["run_id"])
+
+
 def get_run(run_id):
     hits = [r for r in index() if r["run_id"] == str(run_id)]
     require(len(hits) == 1 and run_id, f"Unknown run ID {run_id}")
@@ -108,6 +145,7 @@ def read_record(entry):
 
 def check_short(entries):
     runs = {r["run_id"]: r for r in read(DATA / "runs.csv")}
+    corrections = parameter_corrections()
     summaries = {r["run_id"]: r for r in read(RESULTS / "run_metrics.csv")}
     by_id = {r["run_id"]: r for r in entries}
     require(set(by_id) == set(runs) and len(entries) == len(runs), "Run coverage")
@@ -122,6 +160,7 @@ def check_short(entries):
                 seen.add(rid)
                 result = read_record(by_id[rid])
                 meta = runs[rid]
+                check_parameter_provenance(result, meta, corrections.get(rid, []))
                 require(result["dataset"] == datafile and result["model"] == meta["model"] and
                         result["task"] == task and result["language"] == lang and
                         result["analyses"] == [k for k in ("table4", "sweep", "table6") if meta[k] == "1"]
@@ -142,6 +181,7 @@ def check_short(entries):
                             f"Observation mismatch {rid}/{sid}")
                     count += 1
     require(seen == set(runs), "Missing run")
+    require(set(corrections) <= seen, "Correction refers to a missing run")
     return count
 
 

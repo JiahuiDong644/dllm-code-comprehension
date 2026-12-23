@@ -12,8 +12,8 @@ from tools.replicate import plan
 class ReplicationTests(unittest.TestCase):
     def test_short_design(self):
         runs = read(DATA / "runs.csv")
-        self.assertEqual(len(set(r["run_id"] for r in runs)), 2270)
-        self.assertEqual(sum(int(r["rows"]) for r in runs), 908313)
+        self.assertEqual(len(set(r["run_id"] for r in runs)), 2296)
+        self.assertEqual(sum(int(r["rows"]) for r in runs), 918713)
         self.assertEqual(sum(int(r["table4"]) for r in runs), 124)
         self.assertEqual(sum(int(r["table6"]) for r in runs), 167)
         for r in runs:

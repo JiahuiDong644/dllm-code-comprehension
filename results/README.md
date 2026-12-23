@@ -18,6 +18,10 @@ The compressed CSVs are standard gzip files. Each contains `run_id, sample_id, o
 
 CS and CMG scores use 0–100. Deltas in Table 6 are random minus entropy in points. CUSA and README lexical scores are on 0–1. README format adoption uses percent. RQ5 dimensions are scored from 1 to 10, with a maximum total of 50. The external total is preserved as reported even if rounded dimension means sum to a different value.
 
+## Selection and run versions
+
+Use the [per-axis choices](rq2/selection.csv) and [ranked scores](rq2/candidate_scores.csv) to audit [Table 5](rq1/table05_settings.csv). The [replacement ledger](../datasets/rq1_replacements.csv) connects earlier IDs to the 26 new executions. The [Dream-Coder sensitivity table](rq1/dream_coder_sensitivity.csv) is a diagnostic for the superseded 2328–2330 group. It has no role in the current family averages.
+
 ## Figures
 
 The following are regenerated diagnostic views. The underlying CSVs support alternative layouts.

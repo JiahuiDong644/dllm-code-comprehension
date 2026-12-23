@@ -4,11 +4,14 @@
 
 The unit of aggregation is a stored execution. Average sample scores within each execution, then take the arithmetic mean across executions. Report sample standard deviation only when there is more than one execution. A family average gives equal weight to each model and language.
 
-- **Dream-Coder, Python CMG.** Three executions use two seed sequences. The two runs originally named `run_1` used different GPU and software environments. They share seeds but differ on 398 of 400 generated strings. All 10 empty outputs were scored zero. The three-execution result is 15.38 ± 0.24 BLEU and 9.17 ± 0.10 ROUGE-L. The [same-environment sensitivity analysis](../results/rq1/dream_coder_sensitivity.csv) gives 15.27 ± 0.19 and 9.12 ± 0.08. The standard deviations are descriptive.
+- **Dream-Coder, both tasks.** The 12 current runs use distinct seed bases. All 4,800 positions are included. Empty predictions contribute zero in CMG (10 Java, 5 Python) and CS (7 Java, 0 Python). Java CS input 224 was truncated from 4,141 to 4,096 tokens in each run. The [mixed-environment sensitivity analysis](../results/rq1/dream_coder_sensitivity.csv) describes archived Python CMG runs 2328–2330 only.
 - **CodeLlama, Java CMG.** The actual one-shot plain-text prompt was retained. All 400 generations reached the 256-token limit. Of these, 398 contained line breaks and 249 began with the complete demonstration answer. Full decoded responses were scored without first-line extraction. The result is specific to this prompting and stopping setup.
 - **LLaDA-8B, Java CS.** The source has 411 rows for 400 IDs. The main mean preserves every stored row. The ID-weighted sensitivity values first average repeats within an ID.
 - **Mercury 2, Python CS.** The same filtered sample is absent in each execution. The denominator is 399 per run. Missing rows were not imputed.
 - **DreamOn, Java CMG.** The three Table 4 executions use 256, 128 and 256 steps. The spread also reflects this configuration difference. Table 6 uses its own matched settings.
+- **Stable-DiffCoder, CMG.** Runs 2355 and 2356 used entropy remasking with 64 output tokens, 128 steps, temperature 0 and block length 2. Both store the sampling arguments and transfer-call counts. The [correction ledger](../datasets/parameter_corrections.csv) concerns archived runs 141 and 142 only.
+
+The [selection procedure](configuration-selection.md) describes the bilingual composite, controls and audit scope. The [replacement ledger](../datasets/rq1_replacements.csv) links historical IDs to current runs. For each model, the combined settings were evaluated in their own executions.
 
 ## RQ2 · Parameter sensitivity
 
